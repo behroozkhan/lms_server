@@ -5,7 +5,7 @@ export const Artist = list({
     access: {
         operation: {
             query:  () => true,
-            create: () => true,
+            create:  ({ session }) => !!session,
             update: ({ session }) => !!session,
             delete: ({ session }) => !!session,
         },
