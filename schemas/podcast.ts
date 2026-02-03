@@ -5,12 +5,12 @@ export const Podcast = list({
     access: {
         operation: {
             query: () => true,
-            create: () => true,
+            create: ({ session }) => !!session,
             update: ({ session }) => !!session,
             delete: ({ session }) => !!session,
         },
     },
-    fields: {
+    fields: { 
         title: text({ validation: { isRequired: true } }),
         audio_uri: text(),
         video_uri: text(),
@@ -26,14 +26,14 @@ export const Podcast = list({
             validation: { isRequired: true }
         }),
         artist: relationship({ ref: "Artist" }),
-        favoritedBy:relationship({ref:"User.favoritePodcasts",many:true}),
-        favoritedCount:virtual({
-            field:graphql.field({
-                type:graphql.Int,
-                resolve:async(item,args,context)=>{
+        favoritedBy: relationship({ ref: "User.favoritePodcasts", many: true }),
+        favoritedCount: virtual({
+            field: graphql.field({
+                type: graphql.Int,
+                resolve: async (item, args, context) => {
                     const count = await context.db.User.count({
-                        where:{favoritePodcasts:{some:{id:{equals:item.id  }}}}
-                    })
+                        where: { favoritePodcasts: { some: { id: { equals: item.id } } } },
+                    });
 
                     return count;
                 }
